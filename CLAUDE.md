@@ -1,0 +1,112 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+"Nexus Gear" — a tech-accessories ecommerce storefront demo (keyboards, cases, cables, audio). Vite + React 19 + TypeScript, React Router, Tailwind CSS v4, shadcn/ui, Framer Motion.
+
+## Commands
+
+- `npm run dev` — start the Vite dev server
+- `npm run build` — typecheck (`tsc -b`) then production build (`vite build`); this is the authoritative way to check for TypeScript errors project-wide
+- `npm run lint` — ESLint (flat config in `eslint.config.js`)
+- `npm run preview` — preview the production build
+- `npm run knip` — report unused files, exports, and dependencies
+
+There is no test suite configured in this repo.
+
+To add another shadcn/ui component: `npx shadcn@latest add <component>` (see "shadcn/ui" below before doing this).
+
+## Architecture
+
+### Routing & layout
+
+`App.tsx` wraps every route in `components/Layout.tsx` (`Header` + `<Outlet />` + `Footer`) via a parent `Route`. Pages live in `src/pages/`: Home, Shop, ProductDetail (`/product/:id`), Cart, Checkout.
+
+### Domain types (`src/types.ts`)
+
+Single source of truth for domain shapes: `Product`, `ProductVariant`, `CartItem`, `CartState`, and `CartAction` (a discriminated union — `ADD_ITEM` / `REMOVE_ITEM` / `UPDATE_QUANTITY` / `CLEAR_CART` — intended for a `useReducer`-based cart). Product category is the string union `ProductCategory`, not a bare `string`.
+
+### Product data (`src/data/products.ts`)
+
+Static, typed `products: Product[]` catalog (no backend/API). Also exports `CATEGORIES: ProductCategory[]`, the canonical list used to drive category filter UI — add a category there, not by hardcoding it elsewhere. Product images are deterministic `picsum.photos/seed/...` URLs (same seed always returns the same photo), which means image loading requires network access even in local dev.
+
+### State strategy: Context/useReducer vs. useState
+
+This is a deliberate, load-bearing distinction in this codebase:
+- **Context + `useReducer`** is reserved for state shared across unrelated parts of the tree — the cart (read by `Header`'s badge, written by `ProductDetail`'s "Add to Cart", displayed in `Cart`/`Checkout`). `CartAction`'s discriminated union in `types.ts` exists for this reducer.
+- **Plain `useState`** is used for page-local UI state that nothing outside the component needs — e.g. `Shop.tsx`'s filter/sort controls and its mobile filter-panel open/close toggle.
+
+Don't reach for Context for state that's local to one page.
+
+### Derived state (filtering/sorting)
+
+`Shop.tsx` does not store a separate "filtered products" state variable. `visibleProducts` is computed with `useMemo` by chaining `.filter().filter().filter().sort()` over the static `products` array, keyed on the current filter/sort controls. When extending filtering, keep this derived — don't introduce a second source of truth that can drift from `products`.
+
+### Components
+
+- `ProductCard` (`components/ProductCard.tsx`) is the single reusable product card used on both Home and Shop — don't fork it per page.
+- `QuantityStepper` (`components/QuantityStepper.tsx`) is shared between `ProductDetail` (choosing quantity before adding to cart) and `Cart` (adjusting an existing line's quantity) — both wire it to different state, the component itself just renders `−`/number/`+` and calls `onChange`.
+- `StarRating` (`components/StarRating.tsx`) is shared between `ProductCard` and `ProductDetail`.
+- `FilterSidebar` and `SortDropdown` are fully controlled: they own no state, just render props and call the passed-in handlers. Owning state stays in `Shop.tsx`.
+- `FloatingCartButton` and `NewsletterForm` (both `components/`) are extracted out of `Home.tsx` specifically so their own state (`useCartState()`'s `totalItems`; local `email`/`subscribed`) re-renders only that small component, not the whole landing page.
+- `TestimonialCard` (`components/TestimonialCard.tsx`) is a `forwardRef` component with no internal mouse-tracking state — `Home.tsx`'s testimonials grid owns a single `mousemove` handler and writes `--x`/`--y`/`--opacity` CSS custom properties directly onto each card's DOM node (via the forwarded ref) so a card can glow from cursor proximity even when the cursor is over a neighboring card, not just on literal hover.
+- Every component prop type is an explicit exported `XyzProps` interface (e.g. `ProductCardProps`), not an inline object type.
+
+### Custom hooks (`src/hooks/`)
+
+- `useCartPulseKey(count)` bumps a key only when `count` *increases* (never on decrease or reset to 0), so a consumer can key a `motion.span` off it to replay a "pulse" animation on additions only. Shared between `Header`'s nav badge and `FloatingCartButton` so the "what counts as a pulse-worthy change" rule lives in one place rather than two copies that could drift.
+
+### shadcn/ui (`src/components/ui/`, `src/lib/utils.ts`)
+
+These files were generated by the `shadcn` CLI and then hand-edited — they are not an external package and are expected to be modified directly when they don't fit. `components.json` records the CLI config (`style: radix-nova`, Radix base, `baseColor: neutral`).
+
+The app is **dark-theme-only**: `index.html`'s `<html>` has `class="dark"` hardcoded, and the `.dark` block in `src/index.css` has been retargeted from shadcn's default neutral-gray tokens to this project's slate/indigo palette (e.g. `--primary: var(--color-indigo-500)`, `--background: var(--color-slate-950)`) by referencing Tailwind v4's generated color variables directly. When adding new shadcn components, check their default styling against this dark slate background — shadcn's default `border-input`/`bg-input` tokens can end up too low-contrast against `slate-950` (this happened with `Checkbox` and was fixed by hand in `components/ui/checkbox.tsx`).
+
+Tailwind v4 is configured via the `@tailwindcss/vite` plugin — there is no `tailwind.config.js`; theme/tokens live in `src/index.css` (`@theme` and CSS custom properties).
+
+The `@/*` path alias (→ `src/*`) is required by shadcn and is configured in three places that must stay in sync: `tsconfig.json`, `tsconfig.app.json` (`compilerOptions.paths`), and `vite.config.ts` (`resolve.alias`).
+
+### TypeScript config notes
+
+- `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` are all on — write reducer `switch` statements accordingly.
+- `verbatimModuleSyntax` is on — type-only imports must use `import type` or inline `{ type Foo }`.
+- `baseUrl` is intentionally omitted (deprecated in this TS version); `paths` resolve relative to each tsconfig file directly.
+
+### Cart (`src/context/CartContext.tsx`)
+
+`CartProvider` wraps the whole app (in `App.tsx`, outside `BrowserRouter`) and holds a `useReducer(cartReducer, initialState)`. Components dispatch raw `CartAction` objects (e.g. `dispatch({ type: "ADD_ITEM", payload: {...} })`) rather than calling wrapper methods, so the discriminated-union shape stays visible at call sites. A cart line is identified by `product.id` + `selectedVariant.color` together (`isSameLine` helper), not by product alone — two colors of the same item are separate rows. `UPDATE_QUANTITY` with `quantity <= 0` removes the line rather than leaving a zero-quantity row. `totalItems`/`totalPrice` are recomputed from `items` on every action (`computeTotals`), never patched incrementally. Cart state is in-memory only — a full page reload clears it (by design; see requirements).
+
+State and dispatch are two separate contexts (`CartStateContext`/`CartDispatchContext`), each with its own hook (`useCartState()`/`useCartDispatch()`), plus a combined `useCart()` for call sites that genuinely need both (e.g. `Cart.tsx`, `Checkout.tsx`). This split matters: `useReducer`'s `dispatch` reference is stable across renders, but a single combined `{ state, dispatch }` object literal is a new object every render, so consumers that only ever read `dispatch` (like `ProductCard`/`ProductDetail` calling `useCartDispatch()`) don't re-render on every cart-state change — only components that read `useCartState()` (like `Header`, `FloatingCartButton`) do.
+
+All three hooks are exported from the same file as `CartProvider` with an inline `eslint-disable-next-line react-refresh/only-export-components` — this is intentional (provider + its hooks belong together), not an oversight to "fix" by splitting the file.
+
+### Checkout (`src/pages/Checkout.tsx`)
+
+Form values/errors are page-local `useState` (`CheckoutFormValues`/`CheckoutFormErrors`, defined in the page, not `types.ts` — they're UI-specific, not domain models). `validate()` runs on submit; `handleChange` clears a field's individual error the moment it's edited (so corrected fields don't keep showing a stale message until the next submit). On success the page captures `state.totalPrice` into local state *before* dispatching `CLEAR_CART` (which zeroes it), then renders a confirmation screen. `FormField` (`src/components/FormField.tsx`) wraps shadcn's `Input`/`Label` and uses `aria-invalid` to trigger `Input`'s built-in destructive-state styling rather than hand-rolled conditional classes.
+
+Interactive elements outside the shadcn kit (`Header` nav links, `ProductCard`, `ProductDetail`'s thumbnail/variant buttons, `Cart`'s remove/clear controls) all carry an explicit `focus-visible:ring-2 focus-visible:ring-indigo-400 ...` utility chain — shadcn components get a focus ring for free, hand-rolled `<Link>`/`<button>` elements don't, so it's added by hand for keyboard-nav parity.
+
+### Animations (Framer Motion)
+
+- `Home.tsx` hero: a parent `motion.section` with `variants` + `animate="visible"` and `staggerChildren: 0.15` orchestrates the headline/subheading/CTA — the children just declare `variants={heroItemVariants}` and inherit hidden/visible timing from the parent, they don't run `animate` themselves.
+- `Home.tsx` featured products: each card is wrapped in its own `motion.div` using `whileInView` (not `animate`) with `viewport={{ once: true }}`, so it's gated by scroll position rather than mount time; the per-card stagger is a manual `delay: index * 0.1` in `transition` since these aren't orchestrated by a shared parent.
+- `ProductCard.tsx`: the outer element is a plain `motion.div` (not `motion(Link)`) using `whileHover={{ scale: 1.03 }}` — gesture-driven, auto-reverts on mouse-leave. It can't be a `motion(Link)` anymore: the card now also renders an interactive quick-add `<button>` layered over the image, and nesting a `<button>` inside an `<a>` is invalid HTML (browsers un-nest it, breaking the click target). Instead, the product name is the one real `Link`, stretched over the whole card via `after:absolute after:inset-0` so the card still reads as one clickable tile, while the quick-add button (given a higher `z-index`) intercepts its own clicks first. The box-shadow hover effect is still plain Tailwind (`hover:shadow-lg`); only the scale is Framer Motion. `Home.tsx`'s category tiles use the same `motion(Link)` pattern ProductCard used to, since those tiles have no competing interactive child.
+- `Header.tsx` cart badge and `FloatingCartButton.tsx`: both pulse via a `key` change (`pulseKey` from `useCartPulseKey`), not `AnimatePresence` — changing `key` forces a fresh mount, replaying the animation from scratch, and the shared hook guarantees removing items or clearing the cart doesn't also trigger the "item added" pulse in either place.
+- `Home.tsx` testimonials: cursor-proximity spotlight isn't Framer Motion at all — a single `mousemove` handler on the grid computes each card's distance from the cursor (0 if the cursor is inside the card's rect, else distance to the nearest edge) and writes `--x`/`--y`/`--opacity` via `element.style.setProperty()` directly, bypassing React re-renders entirely; `TestimonialCard` just reads those custom properties in inline `style`. See `TestimonialCard.tsx` for why it's a `forwardRef`.
+- Gotcha hit during verification: `getComputedStyle(element).opacity` returns an element's *own* opacity, not its effective rendered opacity — checking it on `MotionLink` instead of its animated `motion.div` parent looked like a broken `whileInView`. It wasn't; the animation was on the wrapper the whole time. Check the actual `motion.*` element when debugging animation state, not a nested child.
+
+### Order confirmation email (`vite.config.ts`, Resend)
+
+This app has no real backend, so the order-confirmation email is sent from a **Vite dev-server middleware** (`orderEmailApiPlugin` in `vite.config.ts`, registered on `POST /api/send-order-email`) rather than a separate server — same origin as the app, so no CORS setup, and it works immediately under `npm run dev`. It calls Resend's REST API directly via `fetch` (no `resend` SDK dependency) using `RESEND_API_KEY` from `.env` (copy `.env.example`, add your own key from resend.com — free tier, no card required). The key is read via `loadEnv` in `vite.config.ts` and used only inside the server-side plugin, never passed through `define`/`import.meta.env`, so it can't leak into the client bundle.
+
+**This only runs under `vite dev`** — `vite preview` and any real static-hosting deployment don't execute Vite middleware, so this would need to become a real serverless/backend endpoint before deploying anywhere.
+
+Sender is Resend's sandbox address (`onboarding@resend.dev`); without verifying a custom domain, Resend only delivers to the email you signed up with, not arbitrary addresses — fine for local testing, a real limitation if this ever needs to email actual customers.
+
+`Checkout.tsx`'s `handleSubmit` calls this endpoint *after* dispatching `CLEAR_CART`, reusing the same closure-captured `state.items`/`state.totalPrice` pattern as the `orderTotal` capture (dispatch doesn't mutate `state` synchronously, so the pre-clear values are still valid in this function call). The email is fire-and-forget: a failed or unconfigured send is logged to the console but doesn't block the order-confirmed screen — checkout completion isn't allowed to depend on a non-critical side effect.
+
+## Current status
+
+All seven stages of the original build plan are implemented, plus a real order-confirmation email via Resend (dev-only, see above). No production backend/deployment exists for this project.
