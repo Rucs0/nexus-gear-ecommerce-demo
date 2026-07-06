@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { DOCS_NAV } from "../../data/docsNav";
 import GithubIcon from "../icons/GithubIcon";
+import NexusGearLogo from "../icons/NexusGearLogo";
 
 const GITHUB_REPO_URL = "https://github.com/Rucs0/nexus-gear-ecommerce-demo";
 
@@ -13,6 +14,15 @@ export interface DocsSidebarProps {
 function DocsSidebar({ className = "", onNavigate }: DocsSidebarProps) {
   return (
     <nav className={`w-72 shrink-0 overflow-y-auto border-slate-800 px-6 py-10 ${className}`}>
+      <Link
+        to="/"
+        onClick={onNavigate}
+        className="mb-6 flex items-center gap-2 rounded-sm text-sm font-bold tracking-tight text-white focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+      >
+        <NexusGearLogo className="h-5 w-5" />
+        NEXUS<span className="text-indigo-400">GEAR</span>
+      </Link>
+
       <div className="mb-8 flex items-center justify-between">
         <Link
           to="/"

@@ -4,6 +4,7 @@ import { BookOpen } from "lucide-react";
 import { useCartState } from "../context/CartContext";
 import { useCartPulseKey } from "../hooks/useCartPulseKey";
 import GithubIcon from "./icons/GithubIcon";
+import NexusGearLogo from "./icons/NexusGearLogo";
 
 const GITHUB_REPO_URL = "https://github.com/Rucs0/nexus-gear-ecommerce-demo";
 
@@ -32,8 +33,9 @@ function Header() {
         <div className="flex items-center gap-6">
           <NavLink
             to="/"
-            className="rounded-sm text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            className="flex items-center gap-2 rounded-sm text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
           >
+            <NexusGearLogo className="h-6 w-6" />
             NEXUS<span className="text-indigo-400">GEAR</span>
           </NavLink>
           <NavLink to="/docs" className={navLinkClasses}>

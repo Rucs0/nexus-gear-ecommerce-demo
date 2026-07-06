@@ -3,6 +3,7 @@ import { Link, Outlet } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import DocsSidebar from "../../components/docs/DocsSidebar";
 import GithubIcon from "../../components/icons/GithubIcon";
+import NexusGearLogo from "../../components/icons/NexusGearLogo";
 
 const GITHUB_REPO_URL = "https://github.com/Rucs0/nexus-gear-ecommerce-demo";
 
@@ -17,8 +18,9 @@ function DocsLayout() {
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-6 py-4 backdrop-blur lg:hidden">
         <Link
           to="/"
-          className="rounded-sm text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+          className="flex items-center gap-2 rounded-sm text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
         >
+          <NexusGearLogo className="h-5 w-5" />
           NEXUS<span className="text-indigo-400">GEAR</span> Docs
         </Link>
         <div className="flex items-center gap-3">
