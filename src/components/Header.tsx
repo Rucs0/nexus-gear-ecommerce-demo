@@ -1,7 +1,11 @@
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
+import { BookOpen } from "lucide-react";
 import { useCartState } from "../context/CartContext";
 import { useCartPulseKey } from "../hooks/useCartPulseKey";
+import GithubIcon from "./icons/GithubIcon";
+
+const GITHUB_REPO_URL = "https://github.com/Rucs0/nexus-gear-ecommerce-demo";
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }): string =>
   `rounded-sm text-sm font-medium transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
@@ -25,12 +29,29 @@ function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <NavLink
-          to="/"
-          className="rounded-sm text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-        >
-          NEXUS<span className="text-indigo-400">GEAR</span>
-        </NavLink>
+        <div className="flex items-center gap-6">
+          <NavLink
+            to="/"
+            className="rounded-sm text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          >
+            NEXUS<span className="text-indigo-400">GEAR</span>
+          </NavLink>
+          <NavLink to="/docs" className={navLinkClasses}>
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Docs
+            </span>
+          </NavLink>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            className="rounded-sm text-slate-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          >
+            <GithubIcon className="h-5 w-5" />
+          </a>
+        </div>
 
         <nav className="flex items-center gap-6">
           <NavLink to="/" className={navLinkClasses} end>
@@ -38,9 +59,6 @@ function Header() {
           </NavLink>
           <NavLink to="/shop" className={navLinkClasses}>
             Shop
-          </NavLink>
-          <NavLink to="/docs" className={navLinkClasses}>
-            Docs
           </NavLink>
           <NavLink to="/cart" className={navLinkClasses}>
             <span className="inline-flex items-center gap-1.5">

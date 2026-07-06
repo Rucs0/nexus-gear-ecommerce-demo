@@ -17,4 +17,5 @@ export const DOCS_NAV: DocPage[] = [
   { slug: "features", title: "Features" },
   { slug: "animations", title: "Animations" },
   { slug: "typescript", title: "TypeScript" },
+  { slug: "developer-workflow", title: "Developer Workflow" },
 ];

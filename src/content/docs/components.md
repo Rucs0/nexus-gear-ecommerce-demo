@@ -25,9 +25,13 @@ export interface QuantityStepperProps {
 
 Both call sites wire it to completely different underlying state (`ProductDetail`'s local `useState`, `Cart`'s `dispatch({ type: "UPDATE_QUANTITY", ... })`) — the component itself just renders the control and reports a new value via `onChange`, clamped to `[min, max]`.
 
+<!-- demo:quantity-stepper -->
+
 ### `StarRating` (`components/StarRating.tsx`)
 
 A single-prop (`rating: number`) presentational component — five stars, filled up to the rounded rating, plus the numeric value as text. Shared between `ProductCard` and `ProductDetail`.
+
+<!-- demo:star-rating -->
 
 ### `FilterSidebar` and `SortDropdown` (`components/`)
 
@@ -67,14 +71,14 @@ function Layout() {
 
 A quick reference for where each primitive is actually used in this app, since none of them are decorative — every one solves a specific problem:
 
-| Primitive | Used in | What it's doing |
-| --------- | ------- | ---------------- |
-| `Button` | Everywhere a CTA or submit action appears | `asChild` renders it as a `Link` for navigation CTAs (hero, footer CTA); plain `<button>` form for in-page actions (filter toggle, "Reset") |
-| `Input` | `FormField` (Checkout), `NewsletterForm` | Native input styled consistently; `aria-invalid` (set via `FormField`'s `error` prop) triggers its built-in destructive-state border/ring |
-| `Label` | `FormField`, `FilterSidebar` | Associates a visible label with its control via `htmlFor`, for both mouse and screen-reader users |
-| `Select` | `SortDropdown` | A fully accessible custom-styled dropdown (native `<select>` styling is hard to theme consistently across browsers) |
-| `Slider` | `FilterSidebar`'s price range | A two-thumb range input — no equivalent exists as a native HTML control |
-| `Checkbox` | `FilterSidebar`'s category/in-stock filters | Radix-based, so it's fully keyboard- and screen-reader-accessible without hand-rolling `aria-checked` logic |
+| Primitive          | Used in                                        | What it's doing                                                                                                                                |
+| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`           | Everywhere a CTA or submit action appears      | `asChild` renders it as a `Link` for navigation CTAs (hero, footer CTA); plain `<button>` form for in-page actions (filter toggle, "Reset")    |
+| `Input`            | `FormField` (Checkout), `NewsletterForm`       | Native input styled consistently; `aria-invalid` (set via `FormField`'s `error` prop) triggers its built-in destructive-state border/ring      |
+| `Label`            | `FormField`, `FilterSidebar`                   | Associates a visible label with its control via `htmlFor`, for both mouse and screen-reader users                                              |
+| `Select`           | `SortDropdown`                                 | A fully accessible custom-styled dropdown (native `<select>` styling is hard to theme consistently across browsers)                            |
+| `Slider`           | `FilterSidebar`'s price range                  | A two-thumb range input — no equivalent exists as a native HTML control                                                                        |
+| `Checkbox`         | `FilterSidebar`'s category/in-stock filters    | Radix-based, so it's fully keyboard- and screen-reader-accessible without hand-rolling `aria-checked` logic                                    |
 | `Toaster` (sonner) | Rendered once in `App.tsx`, outside the router | The mount point for every `toast(...)` call anywhere in the app (add-to-cart, remove-from-cart, order placed) — see [Features](/docs/features) |
 
 ## The docs section's own components (`components/docs/`)
@@ -83,6 +87,7 @@ The `/docs` route has two components of its own, separate from the storefront's 
 
 - **`DocsSidebar`** — the nav list itself: reads `DOCS_NAV` from `data/docsNav.ts` and renders a `NavLink` per page, plus a "Back to store" link. It's rendered twice by `DocsLayout` (once for the always-visible desktop sidebar, once inside the mobile overlay) with the same component and an `onNavigate` callback that closes the overlay on click — rather than forking two separate sidebar implementations for desktop vs. mobile.
 - **`MarkdownRenderer`** — wraps `react-markdown`, supplying the `code` (syntax highlighting) and `a` (client-side routing for internal doc links) overrides. See [Overview](/docs/overview) for why this approach was chosen over MDX, and [TypeScript](/docs/typescript) for how its content is loaded and typed.
+- **`components/docs/demos/`** — live, interactive component demos embedded inside a doc page, not just a code snippet describing one. A doc's markdown source drops a marker comment (`demo` followed by a colon and a registry key, on its own line) at the spot a demo should appear; `MarkdownRenderer` splits the raw content on that pattern _before_ handing each piece to `react-markdown`, and renders the matching entry from `DOCS_DEMOS` (`demos/index.ts`) in between two independently-rendered markdown chunks — rather than teaching `react-markdown`'s own `code`/`pre` renderers about a custom fence syntax. (Deliberately not shown verbatim in this bullet: writing the literal marker in prose would make _this sentence_ get parsed as one too.) Every demo is wrapped in `DocsDemoFrame` for consistent "Live demo" chrome, and is built to be safe to click around in: [Animations](/docs/animations)'s cart-badge demo uses local `useState`, not the real `CartContext`, specifically so playing with it can't add anything to a visitor's actual cart.
 
 ## Composition patterns worth noting
 

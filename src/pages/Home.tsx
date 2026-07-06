@@ -1,13 +1,7 @@
 import { useRef, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  type Variants,
-} from "framer-motion";
-import { Package, RotateCcw, Star, Truck } from "lucide-react";
+import { motion, useMotionValue, useSpring, useTransform, type Variants } from "framer-motion";
+import { ArrowRight, Package, RotateCcw, Star, Truck } from "lucide-react";
 import { CATEGORIES, products } from "../data/products";
 import { testimonials } from "../data/testimonials";
 import ProductCard from "../components/ProductCard";
@@ -18,9 +12,7 @@ import { Button } from "../components/ui/button";
 
 // Derived, not stored: "featured" is just the top-rated products at render
 // time, so there's no separate list to keep in sync with the catalog.
-const featuredProducts = [...products]
-  .sort((a, b) => b.rating - a.rating)
-  .slice(0, 6);
+const featuredProducts = [...products].sort((a, b) => b.rating - a.rating).slice(0, 6);
 const heroProduct = featuredProducts[0];
 
 const trustSignals = [
@@ -163,16 +155,15 @@ function Home() {
               variants={heroItemVariants}
               className="mt-4 text-5xl font-bold tracking-tight text-white sm:text-6xl"
             >
-              Everyday carry,{" "}
-              <span className="text-indigo-400">engineered</span> to outlast the
+              Everyday carry, <span className="text-indigo-400">engineered</span> to outlast the
               hype.
             </motion.h1>
             <motion.p
               variants={heroItemVariants}
               className="mx-auto mt-6 max-w-xl text-lg text-slate-400 lg:mx-0"
             >
-              Free 2-day shipping, 30-day returns, and gear built to survive
-              years of daily use — not just a product photo.
+              Free 2-day shipping, 30-day returns, and gear built to survive years of daily use —
+              not just a product photo.
             </motion.p>
             {/*
               asChild hands rendering to the Link instead of a <button> — Radix's
@@ -184,11 +175,7 @@ function Home() {
               variants={heroItemVariants}
               className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start"
             >
-              <Button
-                asChild
-                size="lg"
-                className="rounded-full px-8 py-5 text-base"
-              >
+              <Button asChild size="lg" className="rounded-full px-8 py-5 text-base">
                 <Link to="/shop">Shop Now</Link>
               </Button>
               <Button
@@ -246,10 +233,7 @@ function Home() {
               }}
               className="flex items-center gap-2.5 text-sm text-slate-400"
             >
-              <Icon
-                className="h-4 w-4 shrink-0 text-indigo-400"
-                aria-hidden="true"
-              />
+              <Icon className="h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
               <span>{text}</span>
             </motion.div>
           ))}
@@ -409,9 +393,25 @@ function Home() {
             transition={{ duration: 0.3, delay: 0.2, ease: "easeOut" }}
             className="mt-10 text-center"
           >
-            <Button asChild size="lg" className="rounded-full px-8 py-5 text-base">
-              <Link to="/shop">Shop the Full Collection</Link>
-            </Button>
+            <motion.div
+              className="inline-block"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
+            >
+              <Button
+                asChild
+                size="lg"
+                className="rounded-full bg-[linear-gradient(110deg,var(--color-indigo-500)_0%,var(--color-violet-500)_50%,var(--color-indigo-500)_100%)] bg-[length:200%_100%] bg-[position:0%_0%] px-8 py-5 text-base text-white shadow-lg shadow-indigo-500/40 transition-[background-position,box-shadow] duration-700 ease-out hover:bg-[position:100%_0%] hover:shadow-xl hover:shadow-indigo-400/60"
+              >
+                <Link to="/shop" className="inline-flex items-center">
+                  Shop the Full Collection
+                  <ArrowRight
+                    className="ml-2 h-4 w-4 transition-transform duration-300 group-hover/button:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Button>
+            </motion.div>
           </motion.div>
         </div>
       </section>

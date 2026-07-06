@@ -9,6 +9,7 @@ import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import css from "react-syntax-highlighter/dist/esm/languages/prism/css";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { DOCS_DEMOS } from "./demos";
 
 // PrismLight instead of the default Prism build — the default bundles every
 // language grammar it supports (~180), which alone accounted for most of
@@ -85,12 +86,37 @@ const components: Components = {
   },
 };
 
+// A doc page embeds a live component (rather than just describing it in
+// prose) by putting a `<!-- demo:some-key -->` marker — a plain HTML comment,
+// so it's inert if this markdown is ever viewed somewhere that doesn't know
+// about it — on its own line, with `some-key` registered in `DOCS_DEMOS`.
+// Splitting on this pattern (rather than teaching ReactMarkdown's own
+// `pre`/`code` renderers about it) keeps the two concerns apart: markdown
+// text always goes through the normal remark/rehype pipeline unchanged, and
+// a demo is a real, independent React subtree next to it, not something
+// smuggled through a code-block renderer.
+const DEMO_MARKER = /<!--\s*demo:([\w-]+)\s*-->/g;
+
 function MarkdownRenderer({ content }: MarkdownRendererProps) {
+  // A regex with one capture group, split() interleaves the captured
+  // group between the surrounding text: [text, key, text, key, ..., text].
+  const segments = content.split(DEMO_MARKER);
+
   return (
     <div className="docs-prose">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {content}
-      </ReactMarkdown>
+      {segments.map((segment, index) => {
+        const isDemoKey = index % 2 === 1;
+        if (isDemoKey) {
+          const Demo = DOCS_DEMOS[segment];
+          return Demo ? <Demo key={`demo-${segment}-${index}`} /> : null;
+        }
+        if (!segment.trim()) return null;
+        return (
+          <ReactMarkdown key={`md-${index}`} remarkPlugins={[remarkGfm]} components={components}>
+            {segment}
+          </ReactMarkdown>
+        );
+      })}
     </div>
   );
 }

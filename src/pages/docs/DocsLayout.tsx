@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import DocsSidebar from "../../components/docs/DocsSidebar";
+import GithubIcon from "../../components/icons/GithubIcon";
+
+const GITHUB_REPO_URL = "https://github.com/Rucs0/nexus-gear-ecommerce-demo";
 
 // A dedicated shell for /docs, separate from the storefront's Layout
 // (Header/Footer) — this is a reading surface, not a shopping page, so it
@@ -18,19 +21,30 @@ function DocsLayout() {
         >
           NEXUS<span className="text-indigo-400">GEAR</span> Docs
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileNavOpen((open) => !open)}
-          aria-expanded={mobileNavOpen}
-          aria-label={mobileNavOpen ? "Close docs navigation" : "Open docs navigation"}
-          className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-800 text-slate-300 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
-        >
-          {mobileNavOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex items-center gap-3">
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-800 text-slate-300 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+          >
+            <GithubIcon className="h-5 w-5" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((open) => !open)}
+            aria-expanded={mobileNavOpen}
+            aria-label={mobileNavOpen ? "Close docs navigation" : "Open docs navigation"}
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-800 text-slate-300 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+          >
+            {mobileNavOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </header>
 
       {mobileNavOpen && (

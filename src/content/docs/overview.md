@@ -14,16 +14,16 @@ This project exists to demonstrate a few things end-to-end, in a single realisti
 
 ## Tech stack at a glance
 
-| Layer       | Choice                                                      |
-| ----------- | ------------------------------------------------------------ |
-| Build tool  | Vite                                                          |
-| Framework   | React 19 + TypeScript                                        |
-| Routing     | React Router v7                                               |
-| Styling     | Tailwind CSS v4 (`@tailwindcss/vite`, no `tailwind.config.js`) |
-| Components  | shadcn/ui (Radix primitives, hand-edited)                     |
-| Animation   | Framer Motion                                                 |
-| State       | Context + `useReducer` (cart), local `useState` (page UI)     |
-| Docs        | `react-markdown` + `remark-gfm` + `react-syntax-highlighter`  |
+| Layer      | Choice                                                         |
+| ---------- | -------------------------------------------------------------- |
+| Build tool | Vite                                                           |
+| Framework  | React 19 + TypeScript                                          |
+| Routing    | React Router v7                                                |
+| Styling    | Tailwind CSS v4 (`@tailwindcss/vite`, no `tailwind.config.js`) |
+| Components | shadcn/ui (Radix primitives, hand-edited)                      |
+| Animation  | Framer Motion                                                  |
+| State      | Context + `useReducer` (cart), local `useState` (page UI)      |
+| Docs       | `react-markdown` + `remark-gfm` + `react-syntax-highlighter`   |
 
 ## What's covered in these docs
 
@@ -35,6 +35,7 @@ This project exists to demonstrate a few things end-to-end, in a single realisti
 - **[Features](/docs/features)** — filtering/sorting, variants, cart, checkout, toasts, accessibility
 - **[Animations](/docs/animations)** — every Framer Motion technique used, and where
 - **[TypeScript](/docs/typescript)** — the domain type system and typing patterns
+- **[Developer Workflow](/docs/developer-workflow)** — npm scripts, the Husky pre-commit hook (lint-staged + typecheck), and commitlint
 
 ## Not included
 

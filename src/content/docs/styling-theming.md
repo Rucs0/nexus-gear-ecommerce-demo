@@ -27,7 +27,7 @@ All theme tokens — colors, radii, fonts — live in `src/index.css`:
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: "Geist Variable", sans-serif;
   --color-primary: var(--primary);
   --color-background: var(--background);
   /* ...every other design token forwarded as a --color-* / --radius-* variable */
@@ -61,7 +61,7 @@ This project uses shadcn/ui, but not as an npm dependency in the usual sense —
 ```
 
 - `"config": ""` confirms there's no `tailwind.config.js` for the CLI to write into — it targets `src/index.css` directly (`"css": "src/index.css"`), consistent with the CSS-first setup above.
-- `"baseColor": "neutral"` is shadcn's own default gray palette — but this project's actual `.dark` theme block in `index.css` has been hand-retargeted away from it (see below), so `baseColor` mostly documents what the CLI *would* scaffold for a brand-new component, not what's actually shipped.
+- `"baseColor": "neutral"` is shadcn's own default gray palette — but this project's actual `.dark` theme block in `index.css` has been hand-retargeted away from it (see below), so `baseColor` mostly documents what the CLI _would_ scaffold for a brand-new component, not what's actually shipped.
 - `"style": "radix-nova"` selects shadcn's Radix-based component style, which is why `src/components/ui/button.tsx` imports `{ Slot } from "radix-ui"` rather than building its own primitives from scratch.
 
 ## Dark-only theme
@@ -86,6 +86,8 @@ This project uses shadcn/ui, but not as an npm dependency in the usual sense —
 ```
 
 This is what makes shadcn components (`Button`, `Checkbox`, `Select`, ...) look native next to the hand-styled parts of the app instead of visibly "bolted on" with shadcn's stock gray look. When a new shadcn component is added, its default styling needs to be checked against this dark slate background specifically — shadcn's stock `border-input`/`bg-input` tokens can end up too low-contrast against `slate-950`. This happened with `Checkbox`, whose border/background were hand-adjusted in `components/ui/checkbox.tsx` after the CLI generated it.
+
+<!-- demo:color-palette -->
 
 ## The CVA variant pattern
 
@@ -117,11 +119,19 @@ const buttonVariants = cva(
 
 `VariantProps<typeof buttonVariants>` derives `Button`'s `variant`/`size` prop types directly from this object, so the two can never drift out of sync — there's exactly one place that defines what variants exist, and the prop types are generated from it rather than hand-duplicated.
 
+<!-- demo:button-variants -->
+
 `Button` also supports an `asChild` prop, which swaps its root element for Radix's `Slot`:
 
 ```tsx
 const Comp = asChild ? Slot.Root : "button";
-return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+return (
+  <Comp
+    data-slot="button"
+    className={cn(buttonVariants({ variant, size, className }))}
+    {...props}
+  />
+);
 ```
 
 `Slot` merges `Button`'s classes/props onto whatever single child element it's given, rather than wrapping it in an extra DOM node. This is how `Home.tsx`'s hero CTA renders a real `<a>` (for routing, SEO, and right-click "open in new tab" support) styled exactly like a `Button`:
@@ -140,16 +150,16 @@ export function cn(...inputs: ClassValue[]) {
 }
 ```
 
-`clsx` handles conditional class composition (arrays, objects, falsy values dropped); `tailwind-merge` then resolves conflicting Tailwind utilities so the *last* one wins predictably — e.g. `cn("px-2", condition && "px-4")` correctly ends up as just `px-4` when `condition` is true, rather than emitting both classes and leaving the cascade to decide (which would depend on utility generation order, not intent). Every component that accepts a `className` override and merges it with its own base classes goes through `cn()`, not raw template-string concatenation.
+`clsx` handles conditional class composition (arrays, objects, falsy values dropped); `tailwind-merge` then resolves conflicting Tailwind utilities so the _last_ one wins predictably — e.g. `cn("px-2", condition && "px-4")` correctly ends up as just `px-4` when `condition` is true, rather than emitting both classes and leaving the cascade to decide (which would depend on utility generation order, not intent). Every component that accepts a `className` override and merges it with its own base classes goes through `cn()`, not raw template-string concatenation.
 
 ## Path alias sync
 
 The `@/*` → `src/*` alias shadcn's generated imports rely on (`import { cn } from "@/lib/utils"`) has to be declared in three places that must stay in sync, since each is read by a different tool:
 
-| File | Consumed by |
-| ---- | ----------- |
-| `tsconfig.json` | the TypeScript language service / editor tooling |
-| `tsconfig.app.json` (`compilerOptions.paths`) | `tsc -b` during `npm run build` |
-| `vite.config.ts` (`resolve.alias`) | Vite's actual bundler, at both dev-server and build time |
+| File                                          | Consumed by                                              |
+| --------------------------------------------- | -------------------------------------------------------- |
+| `tsconfig.json`                               | the TypeScript language service / editor tooling         |
+| `tsconfig.app.json` (`compilerOptions.paths`) | `tsc -b` during `npm run build`                          |
+| `vite.config.ts` (`resolve.alias`)            | Vite's actual bundler, at both dev-server and build time |
 
 Adding or renaming an alias means touching all three — `tsc` type-checks imports independently of how Vite resolves them at runtime, so a mismatch between the two silently produces a project that type-checks correctly but fails (or resolves to the wrong file) at build time, or vice versa.
