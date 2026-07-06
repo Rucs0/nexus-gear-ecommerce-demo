@@ -64,6 +64,10 @@ Don't reach for Context for state that's local to one page.
 - `TestimonialCard` (`components/TestimonialCard.tsx`) is a `forwardRef` component with no internal mouse-tracking state — `Home.tsx`'s testimonials grid owns a single `mousemove` handler and writes `--x`/`--y`/`--opacity` CSS custom properties directly onto each card's DOM node (via the forwarded ref) so a card can glow from cursor proximity even when the cursor is over a neighboring card, not just on literal hover.
 - Every component prop type is an explicit exported `XyzProps` interface (e.g. `ProductCardProps`), not an inline object type.
 
+### Brand mark & nav icons (`Header.tsx`, `docs/DocsLayout.tsx`, `docs/DocsSidebar.tsx`)
+
+`NexusGearLogo` (`components/icons/NexusGearLogo.tsx`) is the brand mark — reused in the storefront header and both docs shells (the mobile top bar and the persistent desktop sidebar), all three linking back to `/`. `GithubIcon` is reused the same way for the "view source" link. All four storefront nav links (`Home`/`Shop`/`Docs`/`Cart`) share one `navLinkClasses` function, which is itself `inline-flex items-center gap-1.5`: icon-bearing links (`Docs`, `Cart`) render their icon as a direct child of the `NavLink`, not wrapped in a nested `<span>`. A nested inline-flex span there previously caused a subtle baseline mismatch, making those two links sit slightly off-center from the plain-text ones — keep new nav links on this same flat structure rather than reintroducing a wrapper.
+
 ### Custom hooks (`src/hooks/`)
 
 - `useCartPulseKey(count)` bumps a key only when `count` _increases_ (never on decrease or reset to 0), so a consumer can key a `motion.span` off it to replay a "pulse" animation on additions only. Shared between `Header`'s nav badge and `FloatingCartButton` so the "what counts as a pulse-worthy change" rule lives in one place rather than two copies that could drift.
