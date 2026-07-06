@@ -10,15 +10,15 @@ A tech-accessories ecommerce storefront demo — keyboards, cases, cables, and a
 
 ## Tech stack
 
-| Layer          | Choice                                    |
-| -------------- | ------------------------------------------ |
-| Build tool     | Vite                                       |
-| Framework      | React 19 + TypeScript                      |
-| Routing        | React Router v7                            |
-| Styling        | Tailwind CSS v4 (`@tailwindcss/vite`, no `tailwind.config.js`) |
-| Components     | shadcn/ui (Radix primitives, hand-edited)  |
-| Animation      | Framer Motion                              |
-| State          | React Context + `useReducer` (cart), local `useState` (page-local UI) |
+| Layer      | Choice                                                                |
+| ---------- | --------------------------------------------------------------------- |
+| Build tool | Vite                                                                  |
+| Framework  | React 19 + TypeScript                                                 |
+| Routing    | React Router v7                                                       |
+| Styling    | Tailwind CSS v4 (`@tailwindcss/vite`, no `tailwind.config.js`)        |
+| Components | shadcn/ui (Radix primitives, hand-edited)                             |
+| Animation  | Framer Motion                                                         |
+| State      | React Context + `useReducer` (cart), local `useState` (page-local UI) |
 
 ## Features
 
@@ -80,6 +80,23 @@ npm run lint
 
 There is no test suite configured in this repo.
 
+## Commit messages
+
+Commits are linted with `commitlint` (`@commitlint/config-conventional`) via a Husky `commit-msg` hook, so every commit message must follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>): <description>
+```
+
+Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+
+```bash
+git commit -m "feat: add quick-add button to product card"
+git commit -m "fix(cart): keep quantity above zero on decrement"
+```
+
+These hooks only run for contributors who've run `npm install` locally (Husky's `prepare` script wires them into `.git/hooks`).
+
 ## Architecture overview
 
 **Routing.** `App.tsx` mounts a single `BrowserRouter` with all storefront routes (`/`, `/shop`, `/product/:id`, `/cart`, `/checkout`) nested under a shared `Layout` (`Header` + `<Outlet />` + `Footer`). The `/docs` section uses its own dedicated layout instead of the storefront `Layout` — a persistent sidebar + content pane — since it's a different kind of page (reading, not shopping).
@@ -97,7 +114,7 @@ Both emails are sent from Resend's shared sandbox address, `onboarding@resend.de
 ## Key implementation highlights
 
 - **Discriminated-union reducer actions** — `CartAction` in `types.ts` is a tagged union, so the reducer's `switch` is exhaustively checked by TypeScript (`noFallthroughCasesInSwitch`), and every call site dispatches a plain, self-describing object (`dispatch({ type: "ADD_ITEM", payload: {...} })`) instead of a wrapper method that hides the shape.
-- **Custom hooks for shared, non-obvious behavior** — `useCartPulseKey(count)` centralizes the "only animate on an *increase*, not a decrease or reset" rule so the header badge and the floating cart button can't drift into two different pulse behaviors.
+- **Custom hooks for shared, non-obvious behavior** — `useCartPulseKey(count)` centralizes the "only animate on an _increase_, not a decrease or reset" rule so the header badge and the floating cart button can't drift into two different pulse behaviors.
 - **Context splitting for render isolation** — see "Cart state" above; the state/dispatch split is a deliberate performance choice, not incidental structure.
 - **Framer Motion techniques** — orchestrated stagger via a parent `variants` + `staggerChildren` (hero); `whileInView` with `viewport={{ once: true }}` for scroll-gated reveals (featured products, testimonials); `whileHover` for gesture-driven card scale; `useMotionValue`/`useTransform`/`useSpring` for the hero's mouse-parallax effect; a `key`-change remount trick (rather than `AnimatePresence`) to replay the cart badge's pulse animation on demand.
 - **Cursor-proximity spotlight** — the testimonials grid computes each card's distance to the cursor on a single `mousemove` handler and writes CSS custom properties (`--x`, `--y`, `--opacity`) straight onto each card's DOM node, bypassing React re-renders entirely for a per-frame visual effect.
