@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ShoppingCart } from "lucide-react";
 import { useCartState } from "../context/CartContext";
 import { useCartPulseKey } from "../hooks/useCartPulseKey";
 import GithubIcon from "./icons/GithubIcon";
@@ -9,7 +9,7 @@ import NexusGearLogo from "./icons/NexusGearLogo";
 const GITHUB_REPO_URL = "https://github.com/Rucs0/nexus-gear-ecommerce-demo";
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }): string =>
-  `rounded-sm text-sm font-medium transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
+  `inline-flex items-center gap-1.5 rounded-sm text-sm font-medium transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
     isActive ? "text-white" : "text-slate-400"
   }`;
 
@@ -39,10 +39,8 @@ function Header() {
             NEXUS<span className="text-indigo-400">GEAR</span>
           </NavLink>
           <NavLink to="/docs" className={navLinkClasses}>
-            <span className="inline-flex items-center gap-1.5">
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              Docs
-            </span>
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            Docs
           </NavLink>
           <a
             href={GITHUB_REPO_URL}
@@ -63,26 +61,25 @@ function Header() {
             Shop
           </NavLink>
           <NavLink to="/cart" className={navLinkClasses}>
-            <span className="inline-flex items-center gap-1.5">
-              Cart
-              {state.totalItems > 0 && (
-                // Changing `key` forces React to unmount the old badge and
-                // mount a fresh one, which replays the initial->animate
-                // transition from scratch — a simple way to "retrigger" an
-                // animation on a state change without AnimatePresence,
-                // since there's no exit animation needed here (the badge
-                // doesn't animate away, it just pops when the count grows).
-                <motion.span
-                  key={pulseKey}
-                  initial={{ scale: 1 }}
-                  animate={{ scale: [1, 1.35, 1] }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1 text-xs font-semibold text-white"
-                >
-                  {state.totalItems}
-                </motion.span>
-              )}
-            </span>
+            <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+            Cart
+            {state.totalItems > 0 && (
+              // Changing `key` forces React to unmount the old badge and
+              // mount a fresh one, which replays the initial->animate
+              // transition from scratch — a simple way to "retrigger" an
+              // animation on a state change without AnimatePresence,
+              // since there's no exit animation needed here (the badge
+              // doesn't animate away, it just pops when the count grows).
+              <motion.span
+                key={pulseKey}
+                initial={{ scale: 1 }}
+                animate={{ scale: [1, 1.35, 1] }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1 text-xs font-semibold text-white"
+              >
+                {state.totalItems}
+              </motion.span>
+            )}
           </NavLink>
         </nav>
       </div>
