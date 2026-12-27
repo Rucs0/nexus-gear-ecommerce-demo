@@ -16,7 +16,7 @@ function App() {
     // route — and the Header's badge, which sits outside any single page —
     // shares the exact same cart state via context.
     <CartProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
